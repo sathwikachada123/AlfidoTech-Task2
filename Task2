@@ -1,0 +1,284 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.pipeline import Pipeline
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    roc_auc_score,
+    classification_report,
+    confusion_matrix,
+    roc_curve
+)
+
+from imblearn.over_sampling import SMOTE
+
+import warnings
+warnings.filterwarnings("ignore")
+df = pd.read_csv("C:/Users/user/Downloads/archive (1).zip")
+print(df.head())
+print(df.shape)
+print(df.columns)
+#Create new features
+
+df["Total_Income"] = df["ApplicantIncome"] + df["CoapplicantIncome"]
+
+df["EMI"] = df["LoanAmount"] / df["Loan_Amount_Term"]
+
+df["Balance_Income"] = df["Total_Income"] - (df["EMI"] * 1000)
+
+print(df.head())
+print(df.isnull().sum())
+
+cat_cols = [
+    "Gender",
+    "Married",
+    "Dependents",
+    "Education",
+    "Self_Employed",
+    "Property_Area"
+]
+
+num_cols = [
+    "ApplicantIncome",
+    "CoapplicantIncome",
+    "LoanAmount",
+    "Loan_Amount_Term",
+    "Credit_History",
+    "Total_Income",
+    "EMI",
+    "Balance_Income"
+]
+
+cat_imputer = SimpleImputer(strategy="most_frequent")
+num_imputer = SimpleImputer(strategy="median")
+
+df[cat_cols] = cat_imputer.fit_transform(df[cat_cols])
+
+df[num_cols] = num_imputer.fit_transform(df[num_cols])
+
+print(df.isnull().sum())
+encoder = LabelEncoder()
+
+for col in cat_cols:
+    df[col] = encoder.fit_transform(df[col])
+
+df["Loan_Status"] = encoder.fit_transform(df["Loan_Status"])
+
+print(df.head())
+if "Loan_ID" in df.columns:
+    df = df.drop("Loan_ID", axis=1)
+    X = df.drop("Loan_Status", axis=1)
+y = df["Loan_Status"]
+print(df.columns.tolist())
+X = df.drop("Loan_Status", axis=1)
+
+y = df["Loan_Status"]
+
+scaler = StandardScaler()
+
+X = scaler.fit_transform(X)
+
+print(X.shape)
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.20,
+    random_state=42,
+    stratify=y
+)
+
+print(X_train.shape)
+print(X_test.shape)
+smote = SMOTE(random_state=42)
+
+X_train_smote, y_train_smote = smote.fit_resample(
+    X_train,
+    y_train
+)
+
+print("Before SMOTE")
+
+print(y_train.value_counts())
+
+print("After SMOTE")
+
+print(pd.Series(y_train_smote).value_counts())
+lr = LogisticRegression(max_iter=1000)
+
+lr.fit(X_train_smote, y_train_smote)
+
+pred_lr = lr.predict(X_test)
+
+prob_lr = lr.predict_proba(X_test)[:,1]
+
+print("Logistic Regression")
+
+print("Accuracy :", accuracy_score(y_test,pred_lr))
+
+print("Precision :", precision_score(y_test,pred_lr))
+
+print("Recall :", recall_score(y_test,pred_lr))
+
+print("F1 Score :", f1_score(y_test,pred_lr))
+
+print("ROC AUC :", roc_auc_score(y_test,prob_lr))
+
+print(classification_report(y_test,pred_lr))
+dt = DecisionTreeClassifier(random_state=42)
+
+dt.fit(X_train_smote,y_train_smote)
+
+pred_dt = dt.predict(X_test)
+
+prob_dt = dt.predict_proba(X_test)[:,1]
+
+print("Decision Tree")
+
+print("Accuracy :", accuracy_score(y_test,pred_dt))
+
+print("Precision :", precision_score(y_test,pred_dt))
+
+print("Recall :", recall_score(y_test,pred_dt))
+
+print("F1 Score :", f1_score(y_test,pred_dt))
+
+print("ROC AUC :", roc_auc_score(y_test,prob_dt))
+
+print(classification_report(y_test,pred_dt))
+rf = RandomForestClassifier(
+    n_estimators=200,
+    random_state=42
+)
+
+rf.fit(X_train_smote,y_train_smote)
+
+pred_rf = rf.predict(X_test)
+
+prob_rf = rf.predict_proba(X_test)[:,1]
+
+print("Random Forest")
+
+print("Accuracy :", accuracy_score(y_test,pred_rf))
+
+print("Precision :", precision_score(y_test,pred_rf))
+
+print("Recall :", recall_score(y_test,pred_rf))
+
+print("F1 Score :", f1_score(y_test,pred_rf))
+
+print("ROC AUC :", roc_auc_score(y_test,prob_rf))
+
+print(classification_report(y_test,pred_rf))
+results = pd.DataFrame({
+
+"Model":[
+    "Logistic Regression",
+    "Decision Tree",
+    "Random Forest"
+],
+
+"Accuracy":[
+    accuracy_score(y_test,pred_lr),
+    accuracy_score(y_test,pred_dt),
+    accuracy_score(y_test,pred_rf)
+],
+
+"Precision":[
+    precision_score(y_test,pred_lr),
+    precision_score(y_test,pred_dt),
+    precision_score(y_test,pred_rf)
+],
+
+"Recall":[
+    recall_score(y_test,pred_lr),
+    recall_score(y_test,pred_dt),
+    recall_score(y_test,pred_rf)
+],
+
+"F1":[
+    f1_score(y_test,pred_lr),
+    f1_score(y_test,pred_dt),
+    f1_score(y_test,pred_rf)
+],
+
+"ROC AUC":[
+    roc_auc_score(y_test,prob_lr),
+    roc_auc_score(y_test,prob_dt),
+    roc_auc_score(y_test,prob_rf)
+]
+
+})
+
+print(results)
+plt.figure(figsize=(6,5))
+
+sns.heatmap(
+    confusion_matrix(y_test,pred_rf),
+    annot=True,
+    fmt="d",
+    cmap="Blues"
+)
+
+plt.xlabel("Predicted")
+
+plt.ylabel("Actual")
+
+plt.title("Random Forest Confusion Matrix")
+
+plt.show()
+fpr,tpr,_ = roc_curve(y_test,prob_rf)
+
+plt.figure(figsize=(7,6))
+
+plt.plot(fpr,tpr,label="Random Forest")
+
+plt.plot([0,1],[0,1],'--')
+
+plt.xlabel("False Positive Rate")
+
+plt.ylabel("True Positive Rate")
+
+plt.title("ROC Curve")
+
+plt.legend()
+
+plt.show()
+importance = pd.DataFrame({
+
+"Feature":df.drop("Loan_Status",axis=1).columns,
+
+"Importance":rf.feature_importances_
+
+})
+
+importance = importance.sort_values(
+    by="Importance",
+    ascending=False
+)
+
+print(importance)
+
+plt.figure(figsize=(10,6))
+
+sns.barplot(
+    x="Importance",
+    y="Feature",
+    data=importance
+)
+
+plt.title("Feature Importance")
+
+plt.show()
