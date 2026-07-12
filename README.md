@@ -2,6 +2,8 @@
 
 Name: Chada.Sathwika
 
+Company:AlfidoTech
+
 ID:BS/REG/124415
 
 Domain:Data Science 
@@ -113,6 +115,13 @@ it includes data preprocessing, feature engineering, handling imbalanced data, m
 Based on the evaluation metrics, Logistic Regression is recommended as the final model for deployment due to
 
 its superior predictive performance on the given dataset.
+
+<img width="359" height="275" alt="Screenshot 2026-07-12 212043" src="https://github.com/user-attachments/assets/1557733a-9fcb-4e05-afab-793418c8f66f" />
+
+<img width="272" height="241" alt="Screenshot 2026-07-12 211834" src="https://github.com/user-attachments/assets/684a1e2f-3eb8-43ba-8cad-716b3bde218d" />
+
+<img width="568" height="284" alt="Screenshot 2026-07-12 212152" src="https://github.com/user-attachments/assets/7c0bca0f-029d-4a22-882f-64ba55a49b32" />
+
 
 
 
